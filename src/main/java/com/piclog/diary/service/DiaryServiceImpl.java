@@ -8,6 +8,10 @@ import com.piclog.diary.repository.DiaryRepository;
 import com.piclog.diary.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class DiaryServiceImpl implements DiaryService{
 
@@ -32,6 +36,14 @@ public class DiaryServiceImpl implements DiaryService{
 
         Diary saved =diaryRepository.save(diary);
         return new DiaryResponseDto(saved);
+    }
+
+    @Override
+    public List<DiaryResponseDto> getDiariesByDate(String userId, LocalDate date) {
+        return diaryRepository.findByUser_IdAndDate(userId, date)
+                .stream()
+                .map(DiaryResponseDto::new)
+                .collect(Collectors.toList());
     }
 
     @Override
