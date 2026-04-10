@@ -47,6 +47,19 @@ public class DiaryServiceImpl implements DiaryService{
     }
 
     @Override
+    public DiaryResponseDto updateDiary(Long id, DiaryRequestDto requestDto) {
+        Diary diary = diaryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Diary not found"));
+
+        diary.setTitle(requestDto.getTitle());
+        diary.setContent(requestDto.getContent());
+        diary.setDate(requestDto.getDate());
+
+        Diary saved = diaryRepository.save(diary);
+        return new DiaryResponseDto(saved);
+    }
+
+    @Override
     public void deleteDiary(Long id) {
         diaryRepository.deleteById(id);
     }

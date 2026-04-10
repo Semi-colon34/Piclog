@@ -12,5 +12,7 @@ public interface DiaryService {
 
     List<DiaryResponseDto> getDiariesByDate(String userId, LocalDate date);
 
+    DiaryResponseDto updateDiary (Long id, DiaryRequestDto requestDto);
+
     void deleteDiary(Long id);
 }
