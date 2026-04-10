@@ -10,7 +10,7 @@ public interface DiaryService {
 
     DiaryResponseDto createDiary(DiaryRequestDto requestDto);
 
-    List<DiaryResponseDto> getDiariesByDate(String userId, LocalDate date);
+    DiaryResponseDto getDiary(Long Id);
 
     DiaryResponseDto updateDiary (Long id, DiaryRequestDto requestDto);
 
