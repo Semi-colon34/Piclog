@@ -8,6 +8,9 @@ import com.piclog.diary.repository.DiaryRepository;
 import com.piclog.diary.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class DiaryServiceImpl implements DiaryService{
 
@@ -39,6 +42,16 @@ public class DiaryServiceImpl implements DiaryService{
         Diary diary = diaryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Diary not found"));
         return new DiaryResponseDto(diary);
+    }
+
+    @Override
+    public List<DiaryResponseDto> getDiariesByUser(String userId) {
+
+        List<Diary> diaries = diaryRepository.findAllByUser_IdOrderByDateDesc(userId);
+
+        return diaries.stream()
+                .map(DiaryResponseDto::new)
+                .collect(Collectors.toList());
     }
 
     @Override
