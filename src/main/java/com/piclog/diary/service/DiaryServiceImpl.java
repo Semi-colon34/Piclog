@@ -4,6 +4,7 @@ import com.piclog.diary.domain.entity.Diary;
 import com.piclog.diary.domain.entity.User;
 import com.piclog.diary.domain.dto.DiaryRequestDto;
 import com.piclog.diary.domain.dto.DiaryResponseDto;
+import com.piclog.diary.exception.DiaryNotFoundException;
 import com.piclog.diary.repository.DiaryRepository;
 import com.piclog.diary.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,7 @@ public class DiaryServiceImpl implements DiaryService{
     @Override
     public DiaryResponseDto getDiary(Long id) {
         Diary diary = diaryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Diary not found"));
+                .orElseThrow(() -> new DiaryNotFoundException("Diary not found"));
         return new DiaryResponseDto(diary);
     }
 

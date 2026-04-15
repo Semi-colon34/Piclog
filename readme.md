@@ -30,3 +30,27 @@
 - Spring Data JPA를 활용한 ORM 기반 CRUD 구현
 - Validation을 활용한 안정적인 사용자 입력 처리
 - 향후 그림 첨부 및 JWT 인증으로 기능 확장 계획
+
+---
+## 트러블슈팅
+
+### 1. 삭제된 데이터 조회 시 500 에러 발생
+
+**문제 상황**
+- 삭제된 일기를 조회할 경우 `500 Internal Server Error` 발생
+
+**원인**
+- `findById()` 결과가 없을 때 `RuntimeException` 발생
+- Spring에서 이를 서버 내부 오류(500)로 처리
+
+**해결 방법**
+- `@ResponseStatus(HttpStatus.NOT_FOUND)`를 적용한 커스텀 예외 클래스 생성
+- 데이터가 존재하지 않을 경우 404 상태코드를 반환하도록 수정
+
+```java
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class DiaryNotFoundException extends RuntimeException {
+    public DiaryNotFoundException(String message) {
+        super(message);
+    }
+}
