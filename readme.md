@@ -54,3 +54,27 @@ public class DiaryNotFoundException extends RuntimeException {
         super(message);
     }
 }
+```
+
+### 2. 유저별 조회 API 호출 시 400 에러 발생
+
+**문제 상황**
+- `/diaries/user?userId=test123` 요청 시 400 Bad Request 발생
+
+**원인**
+- `@GetMapping("/{id}")`와 `@GetMapping(params = "userId")`가 동시에 존재
+- `/diaries/user` 요청이 `/{id}`로 먼저 매핑되면서  
+  `"user"`가 `Long id`로 변환되는 과정에서 오류 발생
+
+**해결 방법**
+- 유저 조회 API를 명확한 경로로 분리 (`/user`)
+- 또는 경로 매핑 순서를 조정하여 충돌 방지
+
+```java
+@GetMapping("/user")
+public List<DiaryResponseDto> getDiariesByUser(@RequestParam String userId)
+
+@GetMapping("/{id}")
+public DiaryResponseDto getDiary(@PathVariable Long id)
+```
+

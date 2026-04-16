@@ -24,16 +24,16 @@ public class DiaryController {
         return diaryService.createDiary(requestDto);
     }
 
+    //유저별 다이어리 조회
+    @GetMapping("/user")
+    public List<DiaryResponseDto> getDiariesByUser(@RequestParam String userId) {
+        return diaryService.getDiariesByUser(userId);
+    }
+
     //단일 다이어리 조회
     @GetMapping("/{id}")
     public DiaryResponseDto getDiary(@PathVariable Long id) {
         return diaryService.getDiary(id);
-    }
-
-    //유저별 다이어리 조회
-    @GetMapping(params = "userId")
-    public List<DiaryResponseDto> getDiariesByUser(@RequestParam String userId) {
-        return diaryService.getDiariesByUser(userId);
     }
 
     //다이어리 수정
