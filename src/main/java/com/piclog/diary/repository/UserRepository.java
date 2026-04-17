@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface UserRepository extends org.springframework.data.jpa.repository.JpaRepository<User, String> {
 
-    Optional<User> findByMail(String mail);
-    boolean existsByMail(String mail);
+    Optional<User> findByEmail(String email);
+    boolean existsByEmail(String email);
 
 }
