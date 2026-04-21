@@ -5,6 +5,11 @@ spring:
     password: 23230026!
     driver-class-name: com.mysql.cj.jdbc.Driver
 
+  security:
+    user:
+      name: none
+      password: none
+
   jpa:
     hibernate:
       ddl-auto: update

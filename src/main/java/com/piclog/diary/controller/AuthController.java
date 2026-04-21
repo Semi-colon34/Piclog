@@ -24,6 +24,7 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<Void> signup(@RequestBody SignupRequestDto request) {
         authService.signup(request);
+        System.out.println("CONTROLLER HIT /auth/signup");
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
