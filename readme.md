@@ -77,4 +77,20 @@ public List<DiaryResponseDto> getDiariesByUser(@RequestParam String userId)
 @GetMapping("/{id}")
 public DiaryResponseDto getDiary(@PathVariable Long id)
 ```
+### 3. 회원가입 API 호출 시 403 / 500 에러 발생
 
+**문제 상황**
+- `/auth/signup` 요청 시 403 Forbidden 발생
+- Security 설정 수정 이후 500 Internal Server Error 발생
+
+**원인**
+- 초기에는 Spring Security 설정으로 인해 요청이 차단됨
+- 이후 500 에러는 DB insert 과정에서 발생
+- `mail` → `email`로 컬럼명을 변경하는 과정에서 기존 `mail` 컬럼이 DB에 남아있었음
+- 해당 컬럼이 NOT NULL 제약을 가지고 있어 값이 없는 상태로 insert 시 오류 발생
+- Hibernate 로그를 통해 DB 제약 조건 오류 확인
+
+**해결 방법**
+- `/auth/**` 경로에 대해 `permitAll()` 설정 적용
+- DB의 `mail` 컬럼 제거 후 `email`로 통일
+- Entity와 DB 스키마를 일치시켜 insert 오류 해결
