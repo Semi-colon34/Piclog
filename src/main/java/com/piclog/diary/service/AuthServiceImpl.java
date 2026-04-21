@@ -4,6 +4,7 @@ import com.piclog.diary.domain.entity.User;
 import com.piclog.diary.domain.dto.auth.SignupRequestDto;
 import com.piclog.diary.domain.dto.auth.LoginRequestDto;
 import com.piclog.diary.domain.dto.auth.LoginResponseDto;
+import com.piclog.diary.exception.DuplicateResourceException;
 import com.piclog.diary.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,11 +25,11 @@ public class AuthServiceImpl implements AuthService {
     public void signup(SignupRequestDto request) {
 
         if (userRepository.existsById(request.getId())) {
-            throw new RuntimeException("ID already exists");
+            throw new DuplicateResourceException("DUPLICATE_ID", "ID already exists");
         }
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new DuplicateResourceException("DUPLICATE_EMAIL", "Email already exists");
         }
 
         String encodedPwd = passwordEncoder.encode(request.getPwd());
