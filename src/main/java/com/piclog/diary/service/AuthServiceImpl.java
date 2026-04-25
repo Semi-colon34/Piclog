@@ -5,7 +5,9 @@ import com.piclog.diary.domain.dto.auth.SignupRequestDto;
 import com.piclog.diary.domain.dto.auth.LoginRequestDto;
 import com.piclog.diary.domain.dto.auth.LoginResponseDto;
 import com.piclog.diary.exception.DuplicateResourceException;
+import com.piclog.diary.exception.UnauthorizedException;
 import com.piclog.diary.repository.UserRepository;
+import com.piclog.diary.security.jwt.JwtTokenProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +17,14 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    private final JwtTokenProvider jwtTokenProvider;
+
     public AuthServiceImpl(UserRepository userRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           JwtTokenProvider jwtTokenProvider) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     @Override
@@ -46,13 +52,14 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponseDto login(LoginRequestDto request) {
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new UnauthorizedException("USER_NOT_FOUND", "User not found"));
 
         if (!passwordEncoder.matches(request.getPwd(), user.getPwd())) {
-            throw new RuntimeException("Invalid password");
+            throw new UnauthorizedException("INVALID_CREDENTIALS", "Invalid email or password");
         }
 
-        String token = "temp-token";
+        String token = jwtTokenProvider.createToken(user.getId());
 
         return new LoginResponseDto(token, user.getId(), user.getEmail());
     }
