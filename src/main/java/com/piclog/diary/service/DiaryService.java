@@ -8,13 +8,13 @@ import java.util.List;
 
 public interface DiaryService {
 
-    DiaryResponseDto createDiary(DiaryRequestDto requestDto);
+    DiaryResponseDto createDiary(DiaryRequestDto requestDto, String token);
 
-    DiaryResponseDto getDiary(Long Id);
+    List<DiaryResponseDto> getDiariesByUser(String token);
 
-    List<DiaryResponseDto> getDiariesByUser(String userId);
+    DiaryResponseDto getDiary(Long id);
 
-    DiaryResponseDto updateDiary (Long id, DiaryRequestDto requestDto);
+    DiaryResponseDto updateDiary(Long id, DiaryRequestDto requestDto, String token);
 
-    void deleteDiary(Long id);
+    void deleteDiary(Long id, String token);
 }

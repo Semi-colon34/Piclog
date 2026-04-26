@@ -7,56 +7,85 @@ import com.piclog.diary.domain.dto.DiaryResponseDto;
 import com.piclog.diary.exception.DiaryNotFoundException;
 import com.piclog.diary.repository.DiaryRepository;
 import com.piclog.diary.repository.UserRepository;
+import com.piclog.diary.security.jwt.JwtTokenProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class DiaryServiceImpl implements DiaryService{
+public class DiaryServiceImpl implements DiaryService {
 
     private final DiaryRepository diaryRepository;
     private final UserRepository userRepository;
+    private final JwtTokenProvider jwtTokenProvider;
 
-    public DiaryServiceImpl(DiaryRepository diaryRepository, UserRepository userRepository) {
+    public DiaryServiceImpl(DiaryRepository diaryRepository,
+                            UserRepository userRepository,
+                            JwtTokenProvider jwtTokenProvider) {
         this.diaryRepository = diaryRepository;
         this.userRepository = userRepository;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
+    // 토큰 추출
+    private String extractToken(String token) {
+        if (token == null) {
+            throw new RuntimeException("Token is null");
+        }
+        return token.startsWith("Bearer ")
+                ? token.substring(7)
+                : token;
+    }
+
+    // 다이어리 생성
     @Override
-    public DiaryResponseDto createDiary(DiaryRequestDto requestDto) {
+    public DiaryResponseDto createDiary(DiaryRequestDto requestDto, String token) {
+
+        String userId = jwtTokenProvider.getUserId(extractToken(token));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         Diary diary = new Diary();
         diary.setTitle(requestDto.getTitle());
         diary.setContent(requestDto.getContent());
         diary.setDate(requestDto.getDate());
-
-        User user = userRepository.findById(requestDto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
         diary.setUser(user);
 
-        Diary saved =diaryRepository.save(diary);
-        return new DiaryResponseDto(saved);
+        return new DiaryResponseDto(diaryRepository.save(diary));
     }
 
+    // 다이어리 단일 조회
     @Override
     public DiaryResponseDto getDiary(Long id) {
+
         Diary diary = diaryRepository.findById(id)
                 .orElseThrow(() -> new DiaryNotFoundException("Diary not found"));
+
         return new DiaryResponseDto(diary);
     }
 
+    // 유저 다이어리 목록 조회
     @Override
-    public List<DiaryResponseDto> getDiariesByUser(String userId) {
+    public List<DiaryResponseDto> getDiariesByUser(String token) {
 
-        List<Diary> diaries = diaryRepository.findAllByUser_IdOrderByDateDesc(userId);
+        String userId = jwtTokenProvider.getUserId(extractToken(token));
 
-        return diaries.stream()
+        return diaryRepository.findAllByUser_IdOrderByDateDesc(userId)
+                .stream()
                 .map(DiaryResponseDto::new)
                 .collect(Collectors.toList());
     }
 
+    // 다이어리 수정
     @Override
-    public DiaryResponseDto updateDiary(Long id, DiaryRequestDto requestDto) {
+    public DiaryResponseDto updateDiary(Long id,
+                                        DiaryRequestDto requestDto,
+                                        String token) {
+
+        String userId = jwtTokenProvider.getUserId(extractToken(token));
+
         Diary diary = diaryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Diary not found"));
 
@@ -64,13 +93,15 @@ public class DiaryServiceImpl implements DiaryService{
         diary.setContent(requestDto.getContent());
         diary.setDate(requestDto.getDate());
 
-        Diary saved = diaryRepository.save(diary);
-        return new DiaryResponseDto(saved);
+        return new DiaryResponseDto(diaryRepository.save(diary));
     }
 
+    // 다이어리 삭제
     @Override
-    public void deleteDiary(Long id) {
+    public void deleteDiary(Long id, String token) {
+
+        String userId = jwtTokenProvider.getUserId(extractToken(token));
+
         diaryRepository.deleteById(id);
     }
-
 }
