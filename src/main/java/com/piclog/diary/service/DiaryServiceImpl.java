@@ -38,6 +38,15 @@ public class DiaryServiceImpl implements DiaryService {
                 : token;
     }
 
+    // 본인 소유 다이어리 조회
+    private Diary findOwnedDiary(Long id, String token) {
+        String userId = jwtTokenProvider.getUserId(extractToken(token));
+
+        return diaryRepository.findByIdAndUser_Id(id, userId)
+                .orElseThrow(() ->
+                        new DiaryNotFoundException("Diary not found"));
+    }
+
     // 다이어리 생성
     @Override
     public DiaryResponseDto createDiary(DiaryRequestDto requestDto, String token) {
@@ -58,10 +67,9 @@ public class DiaryServiceImpl implements DiaryService {
 
     // 다이어리 단일 조회
     @Override
-    public DiaryResponseDto getDiary(Long id) {
+    public DiaryResponseDto getDiary(Long id, String token) {
 
-        Diary diary = diaryRepository.findById(id)
-                .orElseThrow(() -> new DiaryNotFoundException("Diary not found"));
+        Diary diary = findOwnedDiary(id, token);
 
         return new DiaryResponseDto(diary);
     }
@@ -86,8 +94,7 @@ public class DiaryServiceImpl implements DiaryService {
 
         String userId = jwtTokenProvider.getUserId(extractToken(token));
 
-        Diary diary = diaryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Diary not found"));
+        Diary diary = findOwnedDiary(id, token);
 
         diary.setTitle(requestDto.getTitle());
         diary.setContent(requestDto.getContent());
@@ -100,8 +107,8 @@ public class DiaryServiceImpl implements DiaryService {
     @Override
     public void deleteDiary(Long id, String token) {
 
-        String userId = jwtTokenProvider.getUserId(extractToken(token));
+        Diary diary = findOwnedDiary(id, token);
 
-        diaryRepository.deleteById(id);
+        diaryRepository.delete(diary);
     }
 }

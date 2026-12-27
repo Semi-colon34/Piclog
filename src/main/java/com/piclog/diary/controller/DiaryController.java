@@ -36,7 +36,9 @@ public class DiaryController {
 
     // 다이어리 단일 조회
     @GetMapping("/{id}")
-    public DiaryResponseDto getDiary(@PathVariable Long id) {
+    public DiaryResponseDto getDiary(@PathVariable Long id,
+        @RequestHeader("Authorization") String token
+    ) {
         return diaryService.getDiary(id);
     }
 

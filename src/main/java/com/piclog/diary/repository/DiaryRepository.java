@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface DiaryRepository extends JpaRepository<Diary, Long> {
     List<Diary> findAllByUser_IdOrderByDateDesc(String userId);
     Optional<Diary> findByUser_IdAndDate(String userId, LocalDate date);
+    Optional<Diary> findByIdAndUser_Id(Long id, String userId);
 
     String user_Id(String userId);
 }

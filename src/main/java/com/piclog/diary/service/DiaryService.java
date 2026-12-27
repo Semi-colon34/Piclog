@@ -12,7 +12,7 @@ public interface DiaryService {
 
     List<DiaryResponseDto> getDiariesByUser(String token);
 
-    DiaryResponseDto getDiary(Long id);
+    DiaryResponseDto getDiary(Long id, String token);
 
     DiaryResponseDto updateDiary(Long id, DiaryRequestDto requestDto, String token);
 
