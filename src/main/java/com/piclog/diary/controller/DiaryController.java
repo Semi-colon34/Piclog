@@ -5,6 +5,7 @@ import com.piclog.diary.domain.dto.DiaryResponseDto;
 import com.piclog.diary.service.DiaryService;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -20,7 +21,7 @@ public class DiaryController {
     // 다이어리 생성
     @PostMapping
     public DiaryResponseDto createDiary(
-            @RequestBody DiaryRequestDto requestDto,
+            @Valid @RequestBody DiaryRequestDto requestDto,
             @RequestHeader("Authorization") String token
     ) {
         return diaryService.createDiary(requestDto, token);
@@ -36,17 +37,18 @@ public class DiaryController {
 
     // 다이어리 단일 조회
     @GetMapping("/{id}")
-    public DiaryResponseDto getDiary(@PathVariable Long id,
+    public DiaryResponseDto getDiary(
+        @PathVariable Long id,
         @RequestHeader("Authorization") String token
     ) {
-        return diaryService.getDiary(id);
+        return diaryService.getDiary(id, token);
     }
 
     // 다이어리 수정
     @PutMapping("/{id}")
     public DiaryResponseDto updateDiary(
             @PathVariable Long id,
-            @RequestBody DiaryRequestDto requestDto,
+            @Valid @RequestBody DiaryRequestDto requestDto,
             @RequestHeader("Authorization") String token
     ) {
         return diaryService.updateDiary(id, requestDto, token);

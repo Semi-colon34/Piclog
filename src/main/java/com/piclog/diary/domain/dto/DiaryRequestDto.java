@@ -6,15 +6,15 @@ import jakarta.validation.constraints.Size;
 
 public class DiaryRequestDto {
 
-    @NotNull private String userId;      // 작성자 ID
-    @NotNull private LocalDate date;     // 작성일
-    @Size(max = 200) private String title;       // 제목
-    private String content;     // 내용
+    @NotNull(message = "작성일은 필수입니다.")
+    private LocalDate date;
+
+    @Size(max = 200, message = "제목은 200자 이하여야 합니다.")
+    private String title;
+
+    private String content;
 
     public DiaryRequestDto() {}
-
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
 
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }

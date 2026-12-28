@@ -5,9 +5,39 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+// 입력값 검증 실패 (400)
+@ExceptionHandler(MethodArgumentNotValidException.class)
+public ResponseEntity<ErrorResponse> handleValidation(
+        MethodArgumentNotValidException e) {
+
+    String message = e.getBindingResult().getFieldErrors()
+            .stream()
+            .map(error -> error.getDefaultMessage())
+            .collect(java.util.stream.Collectors.joining(", "));
+
+    return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(new ErrorResponse("VALIDATION_ERROR", message));
+}
+
+// 요청 데이터 형식 오류 (400)
+@ExceptionHandler(HttpMessageNotReadableException.class)
+public ResponseEntity<ErrorResponse> handleNotReadable(
+        HttpMessageNotReadableException e) {
+
+    return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(new ErrorResponse(
+                    "INVALID_REQUEST",
+                    "요청 데이터 형식이 올바르지 않습니다."
+            ));
+}
 
   // 인증 실패 (401)
   @ExceptionHandler(UnauthorizedException.class)
@@ -35,7 +65,7 @@ public class GlobalExceptionHandler {
 
   // 기타 에러 (500)
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ErrorResponse> handleException(Exception e) {
+  public ResponseEntity<ErrorResponse> handleException(Exception e) { 
     return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ErrorResponse("INTERNAL_ERROR", "서버 오류 발생"));
