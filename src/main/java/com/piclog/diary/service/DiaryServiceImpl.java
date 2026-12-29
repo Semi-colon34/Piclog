@@ -8,6 +8,7 @@ import com.piclog.diary.exception.DiaryNotFoundException;
 import com.piclog.diary.repository.DiaryRepository;
 import com.piclog.diary.repository.UserRepository;
 import com.piclog.diary.security.jwt.JwtTokenProvider;
+import com.piclog.diary.exception.DuplicateResourceException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -56,6 +57,13 @@ public class DiaryServiceImpl implements DiaryService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        if (diaryRepository.findByUser_IdAndDate(userId, requestDto.getDate()).isPresent()) {
+            throw new DuplicateResourceException(
+                "DUPLICATE_DIARY",
+                "해당 날짜에 이미 작성한 일기가 있습니다."
+            );
+        }
+
         Diary diary = new Diary();
         diary.setTitle(requestDto.getTitle());
         diary.setContent(requestDto.getContent());
@@ -93,6 +101,15 @@ public class DiaryServiceImpl implements DiaryService {
                                         String token) {
 
         String userId = jwtTokenProvider.getUserId(extractToken(token));
+
+        diaryRepository.findByUser_IdAndDate(userId, requestDto.getDate())
+                .filter(existingDiary -> existingDiary.getId() != id)
+                .ifPresent(existingDiary -> {
+                    throw new DuplicateResourceException(
+                            "DUPLICATE_DIARY",
+                            "해당 날짜에 이미 작성한 일기가 있습니다."
+                    );
+                });
 
         Diary diary = findOwnedDiary(id, token);
 
