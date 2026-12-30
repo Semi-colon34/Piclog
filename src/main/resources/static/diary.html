@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piclog | 나의 일기</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <h1>Piclog</h1>
+            <button id="logoutBtn" class="btn-secondary">
+                로그아웃
+            </button>
+        </div>
+    </header>
+
+    <main class="diary-container">
+
+        <section class="diary-heading">
+            <div>
+                <h2>나의 일기</h2>
+                <p>하루하루 쌓여가는 나의 기록.</p>
+            </div>
+
+            <button id="createBtn" class="btn-primary">
+                + 일기 작성
+            </button>
+        </section>
+
+        <p id="errorMessage" class="error-message" role="alert"></p>
+
+        <section id="diaryList" class="diary-list">
+            <p class="empty-message">아직 작성한 일기가 없습니다.</p>
+        </section>
+
+    </main>
+
+    <script src="/js/diary.js" defer></script>
+</body>
+</html>
