@@ -16,7 +16,6 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
     private final JwtTokenProvider jwtTokenProvider;
 
     public AuthServiceImpl(UserRepository userRepository,
@@ -31,11 +30,17 @@ public class AuthServiceImpl implements AuthService {
     public void signup(SignupRequestDto request) {
 
         if (userRepository.existsById(request.getId())) {
-            throw new DuplicateResourceException("DUPLICATE_ID", "ID already exists");
+            throw new DuplicateResourceException(
+                    "DUPLICATE_ID",
+                    "이미 사용 중인 아이디입니다."
+            );
         }
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new DuplicateResourceException("DUPLICATE_EMAIL", "Email already exists");
+            throw new DuplicateResourceException(
+                    "DUPLICATE_EMAIL",
+                    "이미 가입된 이메일입니다."
+            );
         }
 
         String encodedPwd = passwordEncoder.encode(request.getPwd());
@@ -53,10 +58,16 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
-                        new UnauthorizedException("USER_NOT_FOUND", "User not found"));
+                        new UnauthorizedException(
+                                "INVALID_CREDENTIALS",
+                                "이메일 또는 비밀번호가 올바르지 않습니다."
+                        ));
 
         if (!passwordEncoder.matches(request.getPwd(), user.getPwd())) {
-            throw new UnauthorizedException("INVALID_CREDENTIALS", "Invalid email or password");
+            throw new UnauthorizedException(
+                    "INVALID_CREDENTIALS",
+                    "이메일 또는 비밀번호가 올바르지 않습니다."
+            );
         }
 
         String token = jwtTokenProvider.createToken(user.getId());
