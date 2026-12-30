@@ -4,6 +4,8 @@ import com.piclog.diary.domain.dto.DiaryRequestDto;
 import com.piclog.diary.domain.dto.DiaryResponseDto;
 import com.piclog.diary.service.DiaryService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 import jakarta.validation.Valid;
 import java.util.List;
@@ -20,6 +22,7 @@ public class DiaryController {
 
     // 다이어리 생성
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public DiaryResponseDto createDiary(
             @Valid @RequestBody DiaryRequestDto requestDto,
             @RequestHeader("Authorization") String token
@@ -56,6 +59,7 @@ public class DiaryController {
 
     // 다이어리 삭제
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDiary(
             @PathVariable Long id,
             @RequestHeader("Authorization") String token
