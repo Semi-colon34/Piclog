@@ -1,9 +1,21 @@
+
 const accessToken = sessionStorage.getItem("accessToken");
 const diaryList = document.getElementById("diaryList");
 const errorMessage = document.getElementById("errorMessage");
 
 let selectedDiary = null;
 let editingDiaryId = null;
+
+// 인증 실패 공통 처리
+function handleAuthError(response) {
+    if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem("accessToken");
+        window.location.replace("/");
+        return true;
+    }
+
+    return false;
+}
 
 async function loadDiaries() {
     try {
@@ -13,6 +25,8 @@ async function loadDiaries() {
                 "Authorization": `Bearer ${accessToken}`
             }
         });
+
+        if (handleAuthError(response)) return;
 
         if (!response.ok) {
             errorMessage.textContent = "일기 목록을 불러오지 못했습니다.";
@@ -93,6 +107,8 @@ async function loadDiaryDetail(id) {
                 "Authorization": `Bearer ${accessToken}`
             }
         });
+
+        if (handleAuthError(response)) return;
 
         if (!response.ok) {
             errorMessage.textContent = "일기를 불러오지 못했습니다.";
@@ -183,6 +199,8 @@ diaryForm.addEventListener("submit", async (event) => {
             body: JSON.stringify({ date, title, content })
         });
 
+        if (handleAuthError(response)) return;
+
         if (!response.ok) {
             const data = await response.json();
 
@@ -244,6 +262,8 @@ document.getElementById("deleteBtn")
                 }
             );
 
+            if (handleAuthError(response)) return;
+
             if (!response.ok) {
                 alert("일기를 삭제하지 못했습니다.");
                 return;
@@ -258,4 +278,10 @@ document.getElementById("deleteBtn")
             alert("서버와 통신할 수 없습니다.");
             console.error(error);
         }
+    });
+
+document.getElementById("logoutBtn")
+    .addEventListener("click", () => {
+        sessionStorage.removeItem("accessToken");
+        window.location.replace("/");
     });
