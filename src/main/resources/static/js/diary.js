@@ -119,3 +119,69 @@ document.getElementById("closeDetailBtn")
     .addEventListener("click", () => {
         diaryDetail.close();
     });
+
+const diaryEditor = document.getElementById("diaryEditor");
+const diaryForm = document.getElementById("diaryForm");
+const editorError = document.getElementById("editorError");
+
+function getToday() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+document.getElementById("createBtn")
+    .addEventListener("click", () => {
+        diaryForm.reset();
+        editorError.textContent = "";
+
+        document.getElementById("diaryDate").value = getToday();
+
+        diaryEditor.showModal();
+    });
+
+document.getElementById("closeEditorBtn")
+    .addEventListener("click", () => {
+        diaryEditor.close();
+    });
+
+diaryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    editorError.textContent = "";
+
+    const date = document.getElementById("diaryDate").value;
+    const title = document.getElementById("diaryTitle").value;
+    const content = document.getElementById("diaryContent").value;
+
+    try {
+        const response = await fetch("/diaries", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${accessToken}`
+            },
+            body: JSON.stringify({ date, title, content })
+        });
+
+        if (!response.ok) {
+            const data = await response.json();
+
+            editorError.textContent =
+                data.message || "일기를 저장하지 못했습니다.";
+
+            return;
+        }
+
+        diaryEditor.close();
+        await loadDiaries();
+
+    } catch (error) {
+        editorError.textContent = "서버와 통신할 수 없습니다.";
+        console.error(error);
+    }
+});

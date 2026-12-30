@@ -50,6 +50,40 @@
         <p id="detailContent"></p>
     </dialog>
 
+    <dialog id="diaryEditor" class="diary-modal">
+        <div class="modal-header">
+            <h2 id="editorTitle">일기 작성</h2>
+            <button id="closeEditorBtn" class="btn-secondary">
+                닫기
+            </button>
+        </div>
+
+        <form id="diaryForm" method="post">
+            <div class="form-group">
+                <label for="diaryDate">날짜</label>
+                <input type="date" id="diaryDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="diaryTitle">제목</label>
+                <input type="text" id="diaryTitle"
+                    maxlength="200"
+                    placeholder="오늘의 제목을 입력하세요">
+            </div>
+
+            <div class="form-group">
+                <label for="diaryContent">내용</label>
+                <textarea id="diaryContent"
+                        placeholder="오늘은 어떤 하루였나요?"
+                        rows="10"></textarea>
+            </div>
+
+            <p id="editorError" class="error-message" role="alert"></p>
+
+            <button type="submit" class="btn-primary">저장</button>
+        </form>
+    </dialog>
+
     <script src="/js/diary.js" defer></script>
 </body>
 </html>
