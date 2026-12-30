@@ -53,6 +53,20 @@ function renderDiaries(diaries) {
         content.className = "diary-content";
         content.textContent = diary.content || "";
 
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+
+        card.addEventListener("click", () => {
+            loadDiaryDetail(diary.id);
+        });
+
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                loadDiaryDetail(diary.id);
+            }
+        });
+
         card.append(date, title, content);
         diaryList.appendChild(card);
     });
@@ -63,3 +77,45 @@ if (!accessToken) {
 } else {
     loadDiaries();
 }
+
+const diaryDetail = document.getElementById("diaryDetail");
+
+async function loadDiaryDetail(id) {
+    errorMessage.textContent = "";
+
+    try {
+        const response = await fetch(`/diaries/${id}`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${accessToken}`
+            }
+        });
+
+        if (!response.ok) {
+            errorMessage.textContent = "일기를 불러오지 못했습니다.";
+            return;
+        }
+
+        const diary = await response.json();
+
+        document.getElementById("detailDate").textContent =
+            diary.date;
+
+        document.getElementById("detailTitle").textContent =
+            diary.title || "제목 없는 일기";
+
+        document.getElementById("detailContent").textContent =
+            diary.content || "";
+
+        diaryDetail.showModal();
+
+    } catch (error) {
+        errorMessage.textContent = "서버와 통신할 수 없습니다.";
+        console.error(error);
+    }
+}
+
+document.getElementById("closeDetailBtn")
+    .addEventListener("click", () => {
+        diaryDetail.close();
+    });
