@@ -223,3 +223,39 @@ document.getElementById("editBtn")
         diaryDetail.close();
         diaryEditor.showModal();
     });
+
+document.getElementById("deleteBtn")
+    .addEventListener("click", async () => {
+        if (!selectedDiary) return;
+
+        const confirmed = confirm(
+            "정말 이 일기를 삭제하시겠습니까?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(
+                `/diaries/${selectedDiary.id}`, {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${accessToken}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                alert("일기를 삭제하지 못했습니다.");
+                return;
+            }
+
+            diaryDetail.close();
+            selectedDiary = null;
+
+            await loadDiaries();
+
+        } catch (error) {
+            alert("서버와 통신할 수 없습니다.");
+            console.error(error);
+        }
+    });
