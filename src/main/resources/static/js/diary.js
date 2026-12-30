@@ -2,6 +2,9 @@ const accessToken = sessionStorage.getItem("accessToken");
 const diaryList = document.getElementById("diaryList");
 const errorMessage = document.getElementById("errorMessage");
 
+let selectedDiary = null;
+let editingDiaryId = null;
+
 async function loadDiaries() {
     try {
         const response = await fetch("/diaries/me", {
@@ -97,6 +100,7 @@ async function loadDiaryDetail(id) {
         }
 
         const diary = await response.json();
+        selectedDiary = diary;
 
         document.getElementById("detailDate").textContent =
             diary.date;
@@ -136,8 +140,13 @@ function getToday() {
 
 document.getElementById("createBtn")
     .addEventListener("click", () => {
+        editingDiaryId = null;
+
         diaryForm.reset();
         editorError.textContent = "";
+
+        document.getElementById("editorTitle").textContent =
+            "일기 작성";
 
         document.getElementById("diaryDate").value = getToday();
 
@@ -159,8 +168,14 @@ diaryForm.addEventListener("submit", async (event) => {
     const content = document.getElementById("diaryContent").value;
 
     try {
-        const response = await fetch("/diaries", {
-            method: "POST",
+        const isEditing = editingDiaryId !== null;
+
+        const url = isEditing
+            ? `/diaries/${editingDiaryId}`
+            : "/diaries";
+
+        const response = await fetch(url, {
+            method: isEditing ? "PUT" : "POST",
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${accessToken}`
@@ -185,3 +200,26 @@ diaryForm.addEventListener("submit", async (event) => {
         console.error(error);
     }
 });
+
+document.getElementById("editBtn")
+    .addEventListener("click", () => {
+        if (!selectedDiary) return;
+
+        editingDiaryId = selectedDiary.id;
+        editorError.textContent = "";
+
+        document.getElementById("editorTitle").textContent =
+            "일기 수정";
+
+        document.getElementById("diaryDate").value =
+            selectedDiary.date;
+
+        document.getElementById("diaryTitle").value =
+            selectedDiary.title || "";
+
+        document.getElementById("diaryContent").value =
+            selectedDiary.content || "";
+
+        diaryDetail.close();
+        diaryEditor.showModal();
+    });
