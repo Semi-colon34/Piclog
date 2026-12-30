@@ -31,7 +31,15 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers(
+                            "/",
+                            "/index.html",
+                            "/signup.html",
+                            "/diary.html",
+                            "/css/**",
+                            "/js/**",
+                            "/auth/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
