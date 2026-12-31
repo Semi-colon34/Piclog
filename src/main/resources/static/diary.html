@@ -32,8 +32,43 @@
 
         <p id="errorMessage" class="error-message" role="alert"></p>
 
-        <section id="diaryList" class="diary-list">
-            <p class="empty-message">아직 작성한 일기가 없습니다.</p>
+        <div class="view-switch">
+            <button id="calendarViewBtn"
+                    class="view-btn active"
+                    aria-pressed="true">
+                캘린더
+            </button>
+            <button id="listViewBtn"
+                    class="view-btn"
+                    aria-pressed="false">
+                목록
+            </button>
+        </div>
+
+        <section id="calendarView" class="calendar">
+            <div class="calendar-header">
+                <button id="prevMonthBtn" class="btn-secondary">이전</button>
+                <h2 id="calendarTitle"></h2>
+                <button id="nextMonthBtn" class="btn-secondary">다음</button>
+            </div>
+
+            <div class="calendar-weekdays">
+                <span>일</span>
+                <span>월</span>
+                <span>화</span>
+                <span>수</span>
+                <span>목</span>
+                <span>금</span>
+                <span>토</span>
+            </div>
+
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <section id="diaryList" class="diary-list" hidden>
+            <p class="empty-message">
+                아직 작성한 일기가 없습니다.
+            </p>
         </section>
 
     </main>
@@ -89,5 +124,6 @@
     </dialog>
 
     <script src="/js/diary.js" defer></script>
+    <script src="/js/calendar.js" defer></script>
 </body>
 </html>

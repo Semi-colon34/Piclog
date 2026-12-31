@@ -1,3 +1,6 @@
+
+/* 공통 테마 */
+
 :root {
     --color-background: #f5f3ed;
     --color-surface: #ffffff;
@@ -20,6 +23,13 @@ body {
     color: var(--color-text);
     background: var(--color-background);
 }
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* 로그인 및 회원가입 */
 
 .auth-page {
     min-height: 100vh;
@@ -56,6 +66,16 @@ body {
     font-size: 14px;
 }
 
+.auth-footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+
+/* 공통 입력 양식 */
+
 .form-group {
     margin-bottom: 20px;
 }
@@ -78,10 +98,27 @@ input {
     font-size: 14px;
 }
 
-input:focus {
+textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.8;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus {
     outline: 2px solid var(--color-primary);
     outline-offset: 1px;
 }
+
+
+/* 공통 버튼 및 링크 */
 
 .btn-primary {
     width: 100%;
@@ -99,11 +136,33 @@ input:focus {
     background: var(--color-primary-hover);
 }
 
-.auth-footer {
-    margin-top: 24px;
-    text-align: center;
+.btn-secondary {
+    padding: 10px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
     font-size: 13px;
-    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--color-background);
+}
+
+.btn-danger {
+    padding: 10px 16px;
+    background: var(--color-surface);
+    color: var(--color-error);
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: #fdf0f0;
 }
 
 a {
@@ -116,6 +175,9 @@ a:hover {
     text-decoration: underline;
 }
 
+
+/* 오류 메시지 */
+
 .error-message {
     color: var(--color-error);
     font-size: 13px;
@@ -125,7 +187,8 @@ a:hover {
     display: none;
 }
 
-/* 일기장 공통 레이아웃 */
+
+/* 일기장 헤더 및 공통 레이아웃 */
 
 .app-header {
     background: var(--color-surface);
@@ -145,21 +208,6 @@ a:hover {
     margin: 0;
     font-size: 26px;
     color: var(--color-primary);
-}
-
-.btn-secondary {
-    padding: 10px 16px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.btn-secondary:hover {
-    background: var(--color-background);
 }
 
 .diary-container {
@@ -193,6 +241,37 @@ a:hover {
     padding: 12px 20px;
 }
 
+
+/* 캘린더 및 목록 보기 전환 */
+
+.view-switch {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+}
+
+.view-btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-muted);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.view-btn.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+
+/* 일기 목록 */
+
 .diary-list {
     display: grid;
     gap: 16px;
@@ -214,6 +293,12 @@ a:hover {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.diary-card:hover {
+    border-color: var(--color-primary);
 }
 
 .diary-card h3 {
@@ -242,14 +327,103 @@ a:hover {
     overflow: hidden;
 }
 
-.diary-card {
-    cursor: pointer;
-    transition: border-color 0.2s;
+
+/* 월간 캘린더 */
+
+.calendar {
+    max-width: 840px;
+    margin: 24px auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
 }
 
-.diary-card:hover {
-    border-color: var(--color-primary);
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
 }
+
+#calendarTitle {
+    margin: 0;
+    font-size: 20px;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+}
+
+.calendar-weekdays span {
+    padding: 12px 0;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.calendar-cell {
+    aspect-ratio: 1 / 1;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 0.5px var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+button.calendar-cell {
+    cursor: pointer;
+}
+
+.calendar-cell.empty {
+    background: var(--color-surface);
+}
+
+.calendar-cell.empty .calendar-day {
+    opacity: 0.3;
+}
+
+.calendar-cell.selected::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-primary);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.calendar-cell:focus-visible {
+    outline: 2px dashed var(--color-primary);
+    outline-offset: -4px;
+}
+
+.calendar-day {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 13px;
+    z-index: 1;
+}
+
+/* 향후 그림 일기 확장용 */
+
+.calendar-cell img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* 일기 공통 모달 */
 
 .diary-modal {
     width: calc(100% - 48px);
@@ -273,6 +447,9 @@ a:hover {
     gap: 16px;
 }
 
+
+/* 일기 상세 조회 모달 */
+
 #detailTitle {
     margin: 24px 0 16px;
     overflow-wrap: anywhere;
@@ -284,33 +461,6 @@ a:hover {
     line-height: 1.8;
 }
 
-#editorTitle {
-    margin: 0;
-    font-size: 22px;
-}
-
-#diaryForm {
-    margin-top: 24px;
-}
-
-textarea {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 14px;
-    line-height: 1.8;
-    resize: vertical;
-}
-
-textarea:focus {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 1px;
-}
-
 .detail-actions {
     display: flex;
     justify-content: flex-end;
@@ -318,16 +468,14 @@ textarea:focus {
     margin-top: 24px;
 }
 
-.btn-danger {
-    padding: 10px 16px;
-    background: var(--color-surface);
-    color: var(--color-error);
-    border: 1px solid var(--color-error);
-    border-radius: var(--radius);
-    font-size: 14px;
-    cursor: pointer;
+
+/* 일기 작성 및 수정 모달 */
+
+#editorTitle {
+    margin: 0;
+    font-size: 22px;
 }
 
-.btn-danger:hover {
-    background: #fdf0f0;
+#diaryForm {
+    margin-top: 24px;
 }
