@@ -5,6 +5,7 @@ const errorMessage = document.getElementById("errorMessage");
 
 let selectedDiary = null;
 let editingDiaryId = null;
+let diaryData = [];
 
 // 인증 실패 공통 처리
 function handleAuthError(response) {
@@ -33,9 +34,13 @@ async function loadDiaries() {
             return;
         }
 
-        const diaries = await response.json();
+        diaryData = await response.json();
 
-        renderDiaries(diaries);
+        renderDiaries(diaryData);
+
+        if (typeof renderCalendar === "function") {
+            renderCalendar();
+        }
 
     } catch (error) {
         errorMessage.textContent = "서버와 통신할 수 없습니다.";
@@ -164,7 +169,17 @@ document.getElementById("createBtn")
         document.getElementById("editorTitle").textContent =
             "일기 작성";
 
-        document.getElementById("diaryDate").value = getToday();
+        let date = getToday();
+
+        if (!calendarView.hidden) {
+            const year = selectedDate.getFullYear();
+            const month = String(selectedDate.getMonth() + 1).padStart(2, "0");
+            const day = String(selectedDate.getDate()).padStart(2, "0");
+
+            date = `${year}-${month}-${day}`;
+        }
+
+        document.getElementById("diaryDate").value = date;
 
         diaryEditor.showModal();
     });

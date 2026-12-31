@@ -49,6 +49,9 @@ function renderCalendar() {
     // 현재 달 날짜 표시
     for (let day = 1; day <= lastDate; day++) {
         const cellDate = new Date(year, month, day);
+        const dateString = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+        const diary = diaryData.find(item => item.date === dateString);
 
         const cell = document.createElement("button");
         cell.type = "button";
@@ -67,7 +70,7 @@ function renderCalendar() {
         dayNumber.className = "calendar-day";
         dayNumber.textContent = day;
 
-        // 날짜 선택
+        // 날짜 선택 및 일기 상세 조회
         cell.addEventListener("click", () => {
             selectedDate = cellDate;
 
@@ -78,9 +81,21 @@ function renderCalendar() {
                     dateCell.classList.toggle("selected", selected);
                     dateCell.setAttribute("aria-pressed", selected);
                 });
-        });
 
+            if (diary) {
+                loadDiaryDetail(diary.id);
+            }
+        });
         cell.appendChild(dayNumber);
+
+        if (diary) {
+            const diaryTitle = document.createElement("span");
+            diaryTitle.className = "calendar-diary-title";
+            diaryTitle.textContent = diary.title || "제목 없는 일기";
+
+            cell.appendChild(diaryTitle);
+        }
+
         calendarGrid.appendChild(cell);
     }
 

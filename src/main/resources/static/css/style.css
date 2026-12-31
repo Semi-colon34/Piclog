@@ -391,6 +391,21 @@ button.calendar-cell {
     opacity: 0.3;
 }
 
+.calendar-diary-title {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    right: 8px;
+    transform: translateY(-50%);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .calendar-cell.selected::after {
     content: "";
     position: absolute;
